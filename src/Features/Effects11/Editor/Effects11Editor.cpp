@@ -1626,15 +1626,10 @@ void Effects11Editor::ReloadShaders()
 
 void Effects11Editor::SwitchPreset()
 {
-	auto& presetManager = PresetManager::GetSingleton();
-	presetManager.SetActiveLocation(requestedPresetRoot);
-	globals::features::effects11.settings.presetLocation = presetManager.ToRelativeKey(requestedPresetRoot);
-	presetManager.ReloadActive();
+	PresetManager::GetSingleton().SwitchLocation(requestedPresetRoot);
 	RefreshPresetPaths();
 	dirty = false;
 	shaderReloadNeeded = false;
-	// Last, because it also saves whichever preset is loaded
-	globals::state->Save();
 }
 
 void Effects11Editor::RequestPresetSwitch(const std::filesystem::path& a_root)
