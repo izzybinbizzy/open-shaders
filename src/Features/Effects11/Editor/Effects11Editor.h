@@ -52,6 +52,12 @@ public:
 	/** @brief Loads the preset at this location, asking first when the current one has unsaved changes. */
 	void RequestPresetSwitch(const std::filesystem::path& a_root);
 
+	/** @brief Clears the unsaved mark; every route that writes the preset or reads it from disk calls it. */
+	void OnPresetSynced() { dirty = false; }
+
+	/** @brief Clears the reload mark; called whenever the preset's shaders are compiled anew. */
+	void OnShadersReloaded() { shaderReloadNeeded = false; }
+
 	/** @brief Moves both panels back to their default positions on the next frame. */
 	void RequestLayoutReset() { resetLayout = true; }
 
