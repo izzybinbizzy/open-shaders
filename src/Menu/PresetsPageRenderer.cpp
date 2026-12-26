@@ -959,7 +959,7 @@ void PresetsPageRenderer::RenderDetail(const ImVec2& size)
 				BrowserUI::SameLineIfFits(thumb);
 			ImGui::PushID(static_cast<int>(i));
 			const bool isOpen = static_cast<int>(i) == lightboxImageIndex;
-			const bool clicked = ImGui::InvisibleButton("##shot", ImVec2(thumb, thumbH));
+			const bool clicked = ImGui::InvisibleButton("##shot", ImVec2(thumb, thumbH), ImGuiButtonFlags_EnableNav);
 			const ImVec2 p0 = ImGui::GetItemRectMin();
 			const ImVec2 p1 = ImGui::GetItemRectMax();
 			ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -1082,7 +1082,7 @@ void PresetsPageRenderer::RenderScreenshotLightbox()
 	if (lightboxSuppressClose && !ImGui::IsMouseDown(ImGuiMouseButton_Left))
 		lightboxSuppressClose = false;
 
-	if (ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+	if (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false))
 		lightboxImageIndex = -1;
 	else if (!lightboxSuppressClose && !navigated && (imageClicked || backdropClicked))
 		lightboxImageIndex = -1;
