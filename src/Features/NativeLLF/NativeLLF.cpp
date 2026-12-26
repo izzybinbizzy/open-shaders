@@ -623,6 +623,15 @@ namespace NativeLLF
 			float sizeBias = 0.0f;
 			bool inverseSquare = false, linear = false;
 			float3 anchorPosition{};
+
+			/** @brief Gives a light and its raster data the held emission, under the light's current distance fade. */
+			void Hold(DX12::PreparedLight& light, ClusteredLighting::NativeLightData& raster, float dimmer) const
+			{
+				DX12Native::FullShadowDetail::HoldFlickerEmission(light, value, dimmer);
+				raster.lightFlags.set(inverseSquare, F::InverseSquare);
+				raster.lightFlags.set(linear, F::Linear);
+				raster.sizeBias = sizeBias;
+			}
 		};
 
 		explicit AsyncState(std::shared_ptr<DX12::TaskScheduler> executor, uint32_t scopeID, uintptr_t sceneID) :
@@ -1159,12 +1168,8 @@ namespace NativeLLF
 
 			if (frozen && (moveOrigin || held))
 				light.position = frozen->value.position;
-			if (held) {
-				DX12Native::FullShadowDetail::HoldFlickerEmission(light, frozen->value, dimmer);
-				raster.lightFlags.set(frozen->inverseSquare, F::InverseSquare);
-				raster.lightFlags.set(frozen->linear, F::Linear);
-				raster.sizeBias = frozen->sizeBias;
-			}
+			if (held)
+				frozen->Hold(light, raster, dimmer);
 			if (stationary && key) {
 				job.stationaryKey = key;
 				job.stationary = { frame->frame, membership, light, held ? frozen->emitter : identity(peak.source),
@@ -1287,10 +1292,7 @@ namespace NativeLLF
 					const auto& held = found->second;
 					steady = held.value;
 					steady.position = light.position;
-					DX12Native::FullShadowDetail::HoldFlickerEmission(light, held.value, source.dimmer);
-					raster.lightFlags.set(held.inverseSquare, F::InverseSquare);
-					raster.lightFlags.set(held.linear, F::Linear);
-					raster.sizeBias = held.sizeBias;
+					held.Hold(light, raster, source.dimmer);
 				}
 				raster.color = light.color;
 				raster.fade = light.fade;
